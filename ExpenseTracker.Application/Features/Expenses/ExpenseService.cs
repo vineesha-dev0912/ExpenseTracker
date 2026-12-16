@@ -20,7 +20,7 @@ namespace ExpenseTracker.Application.Features.Expenses
             var page = await _expenses.GetPagedAsync(userId, query);
             return new PagedResult<ExpenseDto>
             {
-                Items = page.Items.Select(ToDto).ToList(),
+                Items = page.Items.Select(e => ToDto(e)).ToList(),
                 Page = page.Page,
                 PageSize = page.PageSize,
                 TotalCount = page.TotalCount
@@ -66,15 +66,17 @@ namespace ExpenseTracker.Application.Features.Expenses
             if (category is null)
                 return ServiceResult<ExpenseDto>.Invalid("Category does not exist.");
 
+            // Change only the foreign key. Assigning the Category object here would hand EF Core a second copy
+            // of a category it already tracks (the one loaded with the expense) and the save would fail
+            // whenever the category was not changed.
             expense.CategoryId = category.Id;
-            expense.Category = category;
             expense.Amount = request.Amount;
             expense.Date = request.Date;
             expense.PaymentMethod = request.PaymentMethod;
             expense.Note = Clean(request.Note);
 
             await _expenses.UpdateAsync(expense);
-            return ServiceResult<ExpenseDto>.Ok(ToDto(expense));
+            return ServiceResult<ExpenseDto>.Ok(ToDto(expense, category.Name));
         }
 
         public async Task<ServiceResult<bool>> DeleteAsync(Guid userId, Guid id)
@@ -91,11 +93,11 @@ namespace ExpenseTracker.Application.Features.Expenses
         private static string? Clean(string? note) =>
             string.IsNullOrWhiteSpace(note) ? null : note.Trim();
 
-        private static ExpenseDto ToDto(Expense e) => new()
+        private static ExpenseDto ToDto(Expense e, string? categoryName = null) => new()
         {
             Id = e.Id,
             CategoryId = e.CategoryId,
-            CategoryName = e.Category?.Name ?? string.Empty,
+            CategoryName = categoryName ?? e.Category?.Name ?? string.Empty,
             Amount = e.Amount,
             Date = e.Date,
             PaymentMethod = e.PaymentMethod,

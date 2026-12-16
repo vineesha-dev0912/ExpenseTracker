@@ -1,0 +1,49 @@
+# Runs the whole app with one command:
+#   cp .env.example .env      (then set the two secrets in it)
+#   docker compose up --build
+# The app is then at http://localhost:8080 (change it with WEB_PORT in .env).
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: expensetracker
+      POSTGRES_USER: expensetracker
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (letters and digits only)}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U expensetracker -d expensetracker"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+    # No published port: only the API can reach the database.
+
+  api:
+    build:
+      context: .
+      dockerfile: ExpenseTracker.Api/Dockerfile
+    environment:
+      ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=expensetracker;Username=expensetracker;Password=${POSTGRES_PASSWORD}
+      Jwt__Key: ${JWT_KEY:?Set JWT_KEY in .env (at least 32 random characters)}
+      Database__MigrateOnStartup: "true"          # creates / updates the tables when the API starts
+      Swagger__Enabled: ${SWAGGER_ENABLED:-false} # set to true to expose Swagger UI at /swagger
+      Cors__AllowedOrigins__0: ${PUBLIC_URL:-http://localhost:8080}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    # No published port: the browser reaches the API through the web container.
+
+  web:
+    build:
+      context: frontend
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  db-data:

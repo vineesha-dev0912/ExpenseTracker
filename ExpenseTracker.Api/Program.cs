@@ -21,6 +21,18 @@ builder.Services.AddControllers()
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "Expense Tracker API",
+        Version = "v1",
+        Description = "Personal expense tracking: categories, expenses, monthly budgets and reports. " +
+                      "Sign in with /api/auth/login, then paste the token into Authorize.",
+    });
+
+    var xmlDocs = Path.Combine(AppContext.BaseDirectory, "ExpenseTracker.Api.xml");
+    if (File.Exists(xmlDocs))
+        options.IncludeXmlComments(xmlDocs);
+
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Type = SecuritySchemeType.Http,
@@ -94,9 +106,18 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
+// Containers and demos can apply the database migrations when the API starts (Database__MigrateOnStartup=true).
+// It is off by default: real deployments usually run migrations as their own step.
+if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+{
+    using var scope = app.Services.CreateScope();
+    scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.Migrate();
+}
+
 app.UseExceptionHandler();
 
-if (app.Environment.IsDevelopment())
+// Swagger is on in Development, or anywhere when Swagger__Enabled=true.
+if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Swagger:Enabled"))
 {
     app.UseSwagger();
     app.UseSwaggerUI();
@@ -110,6 +131,9 @@ app.UseAuthentication(); // who are you?
 app.UseAuthorization();  // are you allowed?
 
 app.MapControllers();
+
+// Liveness check for hosts and load balancers: answers 200 while the API is up (no sign-in needed, no data returned).
+app.MapGet("/health", () => Results.Ok(new { status = "ok" })).AllowAnonymous().WithSummary("Liveness check: 200 while the API is up.");
 
 app.Run();
 

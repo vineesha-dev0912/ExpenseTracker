@@ -37,7 +37,7 @@
 - [x] **Day 3:** Reports endpoint: monthly summary (Dapper)
 - [x] **Day 4:** Reports endpoint: category breakdown (Dapper)
 - [x] **Day 5:** Reports endpoint: trend over N months (Dapper); (stretch) CSV export
-- [ ] **Weekend:** Swagger docs/annotations, global exception handling middleware, full backend consistency review
+- [x] **Weekend:** Swagger docs/annotations, global exception handling middleware, full backend consistency review
 
 ✅ **Checkpoint:** Backend is functionally complete — everything works via Swagger/Postman.
 
@@ -74,9 +74,9 @@
 - [x] **Day 1:** Dashboard: total spend for current month
 - [x] **Day 2:** Dashboard: category breakdown pie/donut chart
 - [x] **Day 3:** Dashboard: spend trend chart
-- [ ] **Day 4:** Playwright E2E test (register → login → add expense → see it on dashboard); Dockerize backend
-- [ ] **Day 5:** docker-compose with PostgreSQL, deploy backend (Azure App Service / Render), deploy frontend, fix CORS/env issues
-- [ ] **Weekend:** Write README (architecture diagram, setup steps, screenshots/GIF), final polish pass
+- [x] **Day 4:** Playwright E2E test (register → login → add expense → see it on dashboard); Dockerize backend
+- [ ] **Day 5:** docker-compose with PostgreSQL ✅ (written; not run on the dev machine, which has no Docker); deploy backend (Azure App Service / Render), deploy frontend, fix CORS/env issues — not done yet
+- [x] **Weekend:** Write README (architecture diagram, setup steps, screenshots/GIF), final polish pass
 
 ✅ **Checkpoint:** Live demo link, working repo, README that explains architecture decisions.
 

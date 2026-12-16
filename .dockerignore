@@ -1,0 +1,13 @@
+# Keep the API image's build context small: the Dockerfile copies only the four projects it needs.
+**/bin/
+**/obj/
+**/.vs/
+**/*.user
+.git/
+.github/
+frontend/
+ExpenseTracker.Tests/
+docs/
+*.md
+.env
+.env.*
