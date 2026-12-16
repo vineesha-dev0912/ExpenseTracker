@@ -45,12 +45,12 @@
 
 ## Week 4 — Angular: Auth + Shell
 
-- [ ] **Day 1:** Angular project setup, routing, basic layout/nav
-- [ ] **Day 2:** Login page (reactive form)
-- [ ] **Day 3:** Register page (reactive form), API service layer
-- [ ] **Day 4:** HTTP interceptor to attach JWT, route guards for protected pages
-- [ ] **Day 5:** Store token in memory (not localStorage), handle 401 → redirect to login
-- [ ] **Weekend:** Polish auth UX (error messages, loading states)
+- [x] **Day 1:** Angular project setup, routing, basic layout/nav
+- [x] **Day 2:** Login page (reactive form)
+- [x] **Day 3:** Register page (reactive form), API service layer
+- [x] **Day 4:** HTTP interceptor to attach JWT, route guards for protected pages
+- [x] **Day 5:** Store token in memory (not localStorage), handle 401 → redirect to login
+- [x] **Weekend:** Polish auth UX (error messages, loading states)
 
 ✅ **Checkpoint:** Register/login through the Angular UI, land on a protected dashboard shell.
 

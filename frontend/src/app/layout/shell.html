@@ -1,0 +1,20 @@
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="logo" routerLink="/dashboard">Expense Tracker</a>
+
+    <nav aria-label="Main">
+      <a routerLink="/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page">Dashboard</a>
+    </nav>
+
+    <div class="user">
+      <span class="user-email" [title]="email() ?? ''">{{ email() }}</span>
+      <button type="button" class="btn btn-ghost" (click)="logout()">Sign out</button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="content">
+  <router-outlet />
+</main>
