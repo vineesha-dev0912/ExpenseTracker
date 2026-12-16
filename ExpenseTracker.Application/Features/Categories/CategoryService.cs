@@ -62,6 +62,10 @@ namespace ExpenseTracker.Application.Features.Categories
             if (category!.IsDefault)
                 return ServiceResult<bool>.Forbidden("Default categories cannot be deleted.");
 
+            // Decision (FR-9): block the delete instead of silently moving expenses to "Other".
+            if (await _categories.HasExpensesAsync(id))
+                return ServiceResult<bool>.Conflict("This category has expenses. Move or delete them first.");
+
             await _categories.RemoveAsync(category);
             return ServiceResult<bool>.Ok(true);
         }

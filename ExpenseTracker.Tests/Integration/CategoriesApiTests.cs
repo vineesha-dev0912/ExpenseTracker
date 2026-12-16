@@ -6,27 +6,13 @@ using ExpenseTracker.Application.Features.Categories;
 
 namespace ExpenseTracker.Tests.Integration;
 
-public class CategoriesApiTests : IClassFixture<ApiFactory>
+[Collection(ApiCollection.Name)]
+public class CategoriesApiTests
 {
     private readonly ApiFactory _factory;
     public CategoriesApiTests(ApiFactory factory) => _factory = factory;
 
-    private async Task<HttpClient> SignedInClientAsync()
-    {
-        var client = _factory.CreateClient();
-        var email = $"user-{Guid.NewGuid():N}@example.com";
-        const string password = "Test#12345";
-
-        var reg = await client.PostAsJsonAsync("/api/auth/register", new RegisterRequest { Email = email, Password = password });
-        reg.EnsureSuccessStatusCode();
-
-        var login = await client.PostAsJsonAsync("/api/auth/login", new LoginRequest { Email = email, Password = password });
-        login.EnsureSuccessStatusCode();
-        var token = (await login.Content.ReadFromJsonAsync<LoginResponse>())!.Token;
-
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        return client;
-    }
+    private Task<HttpClient> SignedInClientAsync() => _factory.SignedInClientAsync();
 
     [IntegrationFact]
     public async Task WithoutToken_IsUnauthorized()

@@ -21,10 +21,10 @@
 
 - [x] **Day 1:** `Category` entity + repository interface + EF implementation, seed default categories
 - [x] **Day 2:** Category CRUD endpoints + FluentValidation
-- [ ] **Day 3:** `Expense` entity, start CRUD endpoints
-- [ ] **Day 4:** Finish Expense CRUD, DTOs for all endpoints (no EF entities exposed)
-- [ ] **Day 5:** Pagination + filtering on `GET /expenses` (date range, category)
-- [ ] **Weekend:** Integration tests for expense endpoints; verify `UserId` comes from JWT claims everywhere, not query params
+- [x] **Day 3:** `Expense` entity, start CRUD endpoints
+- [x] **Day 4:** Finish Expense CRUD, DTOs for all endpoints (no EF entities exposed)
+- [x] **Day 5:** Pagination + filtering on `GET /expenses` (date range, category)
+- [x] **Weekend:** Integration tests for expense endpoints; verify `UserId` comes from JWT claims everywhere, not query params
 
 ✅ **Checkpoint:** Create categories and expenses, list them filtered/paginated, all user-scoped.
 

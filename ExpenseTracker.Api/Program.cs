@@ -2,6 +2,7 @@ using System.Text;
 using ExpenseTracker.Application.Common.Interfaces;
 using ExpenseTracker.Application.Features.Auth;
 using ExpenseTracker.Application.Features.Categories;
+using ExpenseTracker.Application.Features.Expenses;
 using FluentValidation;
 using ExpenseTracker.Infrastructure.Auth;
 using ExpenseTracker.Infrastructure.Persistence;
@@ -13,7 +14,8 @@ using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -39,6 +41,8 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<IExpenseRepository, ExpenseRepository>();
+builder.Services.AddScoped<IExpenseService, ExpenseService>();
 builder.Services.AddValidatorsFromAssemblyContaining<CreateCategoryRequestValidator>();
 
 // Errors come back as RFC 7807 problem details, never as stack traces.

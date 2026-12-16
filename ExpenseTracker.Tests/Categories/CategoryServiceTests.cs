@@ -14,6 +14,12 @@ public class FakeCategoryRepository : ICategoryRepository
 
     public Task<Category?> GetByIdAsync(Guid id) => Task.FromResult(Items.FirstOrDefault(c => c.Id == id));
 
+    public Task<Category?> GetVisibleAsync(Guid userId, Guid id) =>
+        Task.FromResult(Items.FirstOrDefault(c => c.Id == id && (c.UserId == null || c.UserId == userId)));
+
+    public HashSet<Guid> CategoriesWithExpenses { get; } = new();
+    public Task<bool> HasExpensesAsync(Guid categoryId) => Task.FromResult(CategoriesWithExpenses.Contains(categoryId));
+
     public Task<bool> NameExistsAsync(Guid userId, string name, Guid? excludeId = null) =>
         Task.FromResult(Items.Any(c =>
             (c.UserId == null || c.UserId == userId)
@@ -117,6 +123,20 @@ public class CategoryServiceTests
 
         Assert.True((await _service.DeleteAsync(Alice, pets.Id)).IsSuccess);
         Assert.Equal(ResultStatus.NotFound, (await _service.DeleteAsync(Alice, pets.Id)).Status);
+    }
+
+    [Fact]
+    public async Task Delete_IsBlockedWhileTheCategoryHasExpenses()
+    {
+        var pets = (await _service.CreateAsync(Alice, new CreateCategoryRequest { Name = "Pets" })).Value!;
+        _repo.CategoriesWithExpenses.Add(pets.Id);
+
+        var blocked = await _service.DeleteAsync(Alice, pets.Id);
+        Assert.Equal(ResultStatus.Conflict, blocked.Status);
+        Assert.Contains(_repo.Items, c => c.Id == pets.Id);
+
+        _repo.CategoriesWithExpenses.Clear();
+        Assert.True((await _service.DeleteAsync(Alice, pets.Id)).IsSuccess);
     }
 
     [Theory]

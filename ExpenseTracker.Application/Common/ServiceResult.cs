@@ -1,6 +1,6 @@
 namespace ExpenseTracker.Application.Common
 {
-    public enum ResultStatus { Success, NotFound, Forbidden, Conflict }
+    public enum ResultStatus { Success, NotFound, Forbidden, Conflict, Invalid }
 
     /// <summary>Outcome of a use case, so controllers can map it to an HTTP status without business logic.</summary>
     public class ServiceResult<T>
@@ -20,5 +20,6 @@ namespace ExpenseTracker.Application.Common
         public static ServiceResult<T> NotFound(string error) => new(ResultStatus.NotFound, default, error);
         public static ServiceResult<T> Forbidden(string error) => new(ResultStatus.Forbidden, default, error);
         public static ServiceResult<T> Conflict(string error) => new(ResultStatus.Conflict, default, error);
+        public static ServiceResult<T> Invalid(string error) => new(ResultStatus.Invalid, default, error);
     }
 }
