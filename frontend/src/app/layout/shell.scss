@@ -35,6 +35,7 @@
 
 nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.25rem;
   flex: 1;
 
@@ -82,5 +83,19 @@ nav {
 @media (max-width: 40rem) {
   .user-email {
     display: none;
+  }
+
+  /* Phones: logo and sign-out share the first row, the links get a full row of their own and wrap if needed. */
+  .topbar-inner {
+    gap: 0.5rem 1rem;
+  }
+
+  .user {
+    margin-left: auto;
+  }
+
+  nav {
+    order: 3;
+    flex-basis: 100%;
   }
 }

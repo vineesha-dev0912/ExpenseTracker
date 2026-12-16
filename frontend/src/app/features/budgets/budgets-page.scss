@@ -140,3 +140,35 @@
 .edit {
   margin-top: 0.25rem;
 }
+
+/* Phones: previous, month picker and next share one row; "This month" gets its own row below. */
+@media (max-width: 40rem) {
+  .month-bar {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 0.5rem;
+  }
+
+  .month-bar > :nth-child(4) {
+    grid-column: 1 / -1;
+  }
+
+  .month-name {
+    min-width: 0;
+
+    input[type='month'] {
+      width: 100%;
+    }
+
+    /* The picker already shows the month; keep the text for screen readers (it is a live region). */
+    strong {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+  }
+}

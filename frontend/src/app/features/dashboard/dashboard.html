@@ -1,18 +1,173 @@
-<section aria-labelledby="dashboard-title">
-  <h1 id="dashboard-title">Dashboard</h1>
-  <p class="lead">Signed in as <strong>{{ email() }}</strong>.</p>
+<div class="page-header">
+  <div>
+    <h1 id="dashboard-title">Dashboard</h1>
+    <p class="lead">Signed in as <strong>{{ email() }}</strong>.</p>
+  </div>
+</div>
 
-  <ul class="cards" aria-label="Sections">
-    @for (item of sections; track item.title) {
-      <li class="card">
-        <h2>{{ item.title }}</h2>
-        <p>{{ item.text }}</p>
-        @if (item.link; as link) {
-          <a class="btn btn-secondary btn-auto" [routerLink]="link">Open {{ item.title.toLowerCase() }}</a>
-        } @else {
-          <span class="badge">Coming soon</span>
-        }
-      </li>
-    }
-  </ul>
+<!-- ===== this month ===== -->
+<section class="stats" aria-label="{{ thisMonthLabel }} at a glance">
+  @if (summary.loading()) {
+    <p class="state" role="status">Loading this month…</p>
+  } @else if (summary.error(); as message) {
+    <div class="state state-error" role="alert">
+      <p>{{ message }}</p>
+      <button type="button" class="btn btn-secondary btn-auto" (click)="loadSummary()">Try again</button>
+    </div>
+  } @else if (summary.data(); as s) {
+    <div class="stat stat-main">
+      <p class="stat-label">Spent in {{ thisMonthLabel }}</p>
+      <p class="stat-value">{{ s.totalSpend | money }}</p>
+      @if (change(); as c) {
+        <p class="change" [class.up]="c.direction === 'up'" [class.down]="c.direction === 'down'">
+          @if (c.direction === 'up') { <span aria-hidden="true">▲</span> }
+          @if (c.direction === 'down') { <span aria-hidden="true">▼</span> }
+          {{ c.text }}
+        </p>
+      }
+    </div>
+    <div class="stat">
+      <p class="stat-label">Last month</p>
+      <p class="stat-value">{{ s.previousMonthTotal | money }}</p>
+    </div>
+    <div class="stat">
+      <p class="stat-label">Expenses this month</p>
+      <p class="stat-value">{{ s.expenseCount }}</p>
+    </div>
+  }
 </section>
+
+<!-- ===== period for the category charts ===== -->
+<section class="panel period" aria-labelledby="period-title">
+  <h2 id="period-title">Where your money went</h2>
+  <div class="period-row">
+    <div class="segmented" role="group" aria-label="Period">
+      <button type="button" [attr.aria-pressed]="period() === 'month'" (click)="choosePeriod('month')">This month</button>
+      <button type="button" [attr.aria-pressed]="period() === '3months'" (click)="choosePeriod('3months')">Last 3 months</button>
+      <button type="button" [attr.aria-pressed]="period() === 'custom'" (click)="applyCustom()">Custom range</button>
+    </div>
+    <form class="custom" [formGroup]="customForm" (ngSubmit)="applyCustom()" novalidate>
+      <div class="field">
+        <label for="range-from">From</label>
+        <input id="range-from" type="date" formControlName="from" />
+      </div>
+      <div class="field">
+        <label for="range-to">To</label>
+        <input id="range-to" type="date" formControlName="to" />
+      </div>
+      <button type="submit" class="btn btn-secondary btn-auto">Apply</button>
+    </form>
+  </div>
+  @if (customError(); as message) {
+    <p class="field-error" role="alert">{{ message }}</p>
+  }
+</section>
+
+<div class="grid">
+  <!-- ===== donut ===== -->
+  <section class="panel" aria-labelledby="donut-title">
+    <h2 id="donut-title">Spending by category</h2>
+    @if (breakdown.loading()) {
+      <p class="state" role="status">Loading…</p>
+    } @else if (breakdown.error(); as message) {
+      <div class="state state-error" role="alert">
+        <p>{{ message }}</p>
+        <button type="button" class="btn btn-secondary btn-auto" (click)="loadCategories()">Try again</button>
+      </div>
+    } @else if (slices().length === 0) {
+      <p class="empty">No spending in this period.</p>
+    } @else {
+      <div class="donut-wrap">
+        <div class="donut"><app-chart [config]="donut()" [label]="donutLabel()" /></div>
+        <ul class="legend" aria-label="Categories">
+          @for (slice of slices(); track slice.label) {
+            <li>
+              <span class="swatch" [style.background]="slice.color" aria-hidden="true"></span>
+              <span class="legend-name">{{ slice.label }}</span>
+              <span class="legend-value">{{ slice.value | money }}</span>
+              <span class="legend-percent">{{ slice.percent }}%</span>
+            </li>
+          }
+        </ul>
+      </div>
+      <p class="total-line">Total: <strong>{{ breakdown.data()?.totalSpend | money }}</strong></p>
+    }
+  </section>
+
+  <!-- ===== top 5 ===== -->
+  <section class="panel" aria-labelledby="top-title">
+    <h2 id="top-title">Top categories</h2>
+    @if (top.loading()) {
+      <p class="state" role="status">Loading…</p>
+    } @else if (top.error(); as message) {
+      <div class="state state-error" role="alert">
+        <p>{{ message }}</p>
+        <button type="button" class="btn btn-secondary btn-auto" (click)="loadCategories()">Try again</button>
+      </div>
+    } @else if ((top.data()?.items ?? []).length === 0) {
+      <p class="empty">No spending in this period.</p>
+    } @else {
+      <ol class="top-list">
+        @for (item of top.data()?.items ?? []; track item.categoryId; let i = $index) {
+          <li>
+            <div class="top-head">
+              <span class="rank">{{ i + 1 }}</span>
+              <span class="top-name">{{ item.categoryName }}</span>
+              <span class="top-value">{{ item.total | money }}</span>
+            </div>
+            <div class="top-bar" aria-hidden="true"><div class="top-fill" [style.width.%]="barWidth(item.percent)"></div></div>
+            <p class="top-meta">{{ item.percent }}% of spending · {{ item.count }} {{ item.count === 1 ? 'expense' : 'expenses' }}</p>
+          </li>
+        }
+      </ol>
+    }
+  </section>
+</div>
+
+<!-- ===== trend ===== -->
+<section class="panel" aria-labelledby="trend-title">
+  <div class="trend-head">
+    <h2 id="trend-title">Monthly spending</h2>
+    <label class="trend-select">
+      Show
+      <select (change)="changeTrendMonths($event)">
+        @for (n of trendOptions; track n) {
+          <option [value]="n" [selected]="n === trendMonths()">last {{ n }} months</option>
+        }
+      </select>
+    </label>
+  </div>
+  @if (trend.loading()) {
+    <p class="state" role="status">Loading…</p>
+  } @else if (trend.error(); as message) {
+    <div class="state state-error" role="alert">
+      <p>{{ message }}</p>
+      <button type="button" class="btn btn-secondary btn-auto" (click)="loadTrend()">Try again</button>
+    </div>
+  } @else if (!trendHasSpend()) {
+    <p class="empty">No spending in the last {{ trendMonths() }} months.</p>
+  } @else {
+    <div class="trend"><app-chart [config]="trendChart()" [label]="trendLabel()" /></div>
+    <table class="sr-only">
+      <caption>Monthly spending, last {{ trendMonths() }} months</caption>
+      <thead><tr><th scope="col">Month</th><th scope="col">Spent</th><th scope="col">Expenses</th></tr></thead>
+      <tbody>
+        @for (row of trend.data() ?? []; track row.month) {
+          <tr><td>{{ row.month }}</td><td>{{ row.total | money }}</td><td>{{ row.count }}</td></tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>
+
+<!-- ===== quick links ===== -->
+<ul class="links" aria-label="Sections">
+  @for (item of links; track item.title) {
+    <li>
+      <a [routerLink]="item.to">
+        <strong>{{ item.title }}</strong>
+        <span>{{ item.text }}</span>
+      </a>
+    </li>
+  }
+</ul>
