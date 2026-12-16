@@ -32,11 +32,11 @@
 
 ## Week 3 — Budgets + Reports (Backend)
 
-- [ ] **Day 1:** `Budget` entity + CRUD
-- [ ] **Day 2:** Budget-vs-actual calculation logic + unit tests
-- [ ] **Day 3:** Reports endpoint: monthly summary (Dapper)
-- [ ] **Day 4:** Reports endpoint: category breakdown (Dapper)
-- [ ] **Day 5:** Reports endpoint: trend over N months (Dapper); (stretch) CSV export
+- [x] **Day 1:** `Budget` entity + CRUD
+- [x] **Day 2:** Budget-vs-actual calculation logic + unit tests
+- [x] **Day 3:** Reports endpoint: monthly summary (Dapper)
+- [x] **Day 4:** Reports endpoint: category breakdown (Dapper)
+- [x] **Day 5:** Reports endpoint: trend over N months (Dapper); (stretch) CSV export
 - [ ] **Weekend:** Swagger docs/annotations, global exception handling middleware, full backend consistency review
 
 ✅ **Checkpoint:** Backend is functionally complete — everything works via Swagger/Postman.
