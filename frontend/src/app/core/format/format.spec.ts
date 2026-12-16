@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { IsoDayPipe, MoneyPipe, formatDay, formatMoney, todayIso } from './format';
+import { IsoDayPipe, MoneyPipe, addMonths, currentMonth, formatDay, formatMoney, formatMonth, isMonth, todayIso } from './format';
 
 describe('formatMoney', () => {
   it('shows rupees with two decimals and grouping', () => {
@@ -50,5 +50,24 @@ describe('pipes', () => {
   it('money and isoDay delegate to the functions', () => {
     expect(new MoneyPipe().transform(10)).toBe(formatMoney(10));
     expect(new IsoDayPipe().transform('2026-12-01')).toBe('01 Dec 2026');
+  });
+});
+
+describe('month helpers', () => {
+  it('currentMonth gives yyyy-MM from the local date', () => {
+    expect(currentMonth(new Date(2026, 0, 31))).toBe('2026-01');
+    expect(currentMonth(new Date(2026, 11, 1))).toBe('2026-12');
+  });
+
+  it.each([['2026-12', true], ['2026-01', true], ['2000-01', true], ['1999-12', false], ['2026-13', false], ['2026-00', false],
+    ['2026-1', false], ['26-12', false], ['2026-12-01', false], ['', false], [null, false], [undefined, false], ['abcd-ef', false]])(
+    'isMonth(%s) = %s', (value, expected) => expect(isMonth(value as string)).toBe(expected));
+
+  it.each([['2026-12', 1, '2027-01'], ['2026-01', -1, '2025-12'], ['2026-06', 0, '2026-06'], ['2026-11', 14, '2028-01'], ['2026-03', -15, '2024-12']])(
+    'addMonths(%s, %s) = %s', (month, delta, expected) => expect(addMonths(month, delta)).toBe(expected));
+
+  it('formatMonth spells the month out', () => {
+    expect(formatMonth('2026-12')).toBe('December 2026');
+    expect(formatMonth('2027-01')).toBe('January 2027');
   });
 });

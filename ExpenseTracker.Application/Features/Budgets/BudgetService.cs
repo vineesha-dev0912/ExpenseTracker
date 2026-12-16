@@ -39,6 +39,7 @@ namespace ExpenseTracker.Application.Features.Budgets
                     CategoryId = b.CategoryId,
                     CategoryName = b.Category?.Name ?? string.Empty,
                     MonthlyLimit = b.MonthlyLimit,
+                    EffectiveMonth = b.EffectiveMonth,
                     Spent = s,
                     Remaining = BudgetCalculator.Remaining(b.MonthlyLimit, s),
                     PercentUsed = BudgetCalculator.PercentUsed(b.MonthlyLimit, s),

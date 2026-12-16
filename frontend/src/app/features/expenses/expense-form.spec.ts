@@ -7,7 +7,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { todayIso } from '../../core/format/format';
 import { Category } from '../../core/models/category.models';
 import { Expense } from '../../core/models/expense.models';
-import { ExpenseForm, maxTwoDecimals, notBeforeYear2000 } from './expense-form';
+import { maxTwoDecimals, notBeforeYear2000 } from '../../core/forms/validators';
+import { ExpenseForm } from './expense-form';
 import { FormControl } from '@angular/forms';
 
 const CATEGORIES: Category[] = [

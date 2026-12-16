@@ -31,6 +31,8 @@ namespace ExpenseTracker.Application.Features.Budgets
         public Guid CategoryId { get; set; }
         public string CategoryName { get; set; } = string.Empty;
         public decimal MonthlyLimit { get; set; }
+        /// <summary>First month this limit applies from (the budget row in force for the viewed month).</summary>
+        public DateOnly EffectiveMonth { get; set; }
         public decimal Spent { get; set; }
         public decimal Remaining { get; set; }
         public decimal PercentUsed { get; set; }

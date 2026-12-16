@@ -152,6 +152,7 @@ public class BudgetServiceTests
         var december = await _service.GetOverviewAsync(Alice, new DateOnly(2026, 12, 9));
         var item = Assert.Single(december.Items);
         Assert.Equal(600m, item.MonthlyLimit);
+        Assert.Equal(new DateOnly(2026, 11, 1), item.EffectiveMonth);   // tells the UI which month this limit started
 
         var october = await _service.GetOverviewAsync(Alice, new DateOnly(2026, 10, 1));
         Assert.Equal(400m, Assert.Single(october.Items).MonthlyLimit);

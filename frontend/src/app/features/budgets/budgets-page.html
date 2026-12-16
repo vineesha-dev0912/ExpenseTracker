@@ -1,0 +1,128 @@
+<div class="page-header">
+  <div>
+    <h1>Budgets</h1>
+    <p class="lead">Set a monthly limit per category and watch how much is left.</p>
+  </div>
+</div>
+
+<div class="month-bar panel" role="group" aria-label="Choose month">
+  <button type="button" class="btn btn-secondary btn-auto" (click)="step(-1)" aria-label="Previous month">‹</button>
+  <div class="month-name">
+    <label for="month-picker" class="sr-only">Month</label>
+    <input id="month-picker" type="month" [value]="month()" (change)="onMonthPicked($event)" />
+    <strong aria-live="polite">{{ monthLabel() }}</strong>
+  </div>
+  <button type="button" class="btn btn-secondary btn-auto" (click)="step(1)" aria-label="Next month">›</button>
+  @if (!isCurrentMonth()) {
+    <button type="button" class="btn btn-secondary btn-auto" (click)="thisMonth()">This month</button>
+  }
+</div>
+
+@if (actionError(); as message) {
+  <p class="alert alert-error" role="alert">{{ message }}</p>
+}
+
+@if (loading()) {
+  <p class="state" role="status">Loading budgets…</p>
+} @else if (loadError(); as message) {
+  <div class="state state-error" role="alert">
+    <p>{{ message }}</p>
+    <button type="button" class="btn btn-secondary" (click)="reload()">Try again</button>
+  </div>
+} @else if (overview(); as data) {
+  @if (data.items.length > 0) {
+    <dl class="totals panel">
+      <div><dt>Total limit</dt><dd>{{ data.totalLimit | money }}</dd></div>
+      <div><dt>Spent</dt><dd>{{ data.totalSpent | money }}</dd></div>
+      <div>
+        <dt>{{ remaining() < 0 ? 'Over by' : 'Left' }}</dt>
+        <dd [class.negative]="remaining() < 0">{{ (remaining() < 0 ? -remaining() : remaining()) | money }}</dd>
+      </div>
+    </dl>
+
+    <ul class="budgets" aria-label="Budgets for {{ monthLabel() }}">
+      @for (item of data.items; track item.budgetId) {
+        <li class="budget" [class.status-ok]="item.status === 'Ok'" [class.status-warning]="item.status === 'Warning'" [class.status-over]="item.status === 'Over'">
+          <div class="budget-head">
+            <h2>{{ item.categoryName }}</h2>
+            <span class="pill">{{ statusText(item) }}</span>
+          </div>
+
+          <div class="bar" role="progressbar" [attr.aria-label]="item.categoryName + ' budget used'"
+               aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="barWidth(item)"
+               [attr.aria-valuetext]="item.percentUsed + '% used'">
+            <div class="bar-fill" [style.width.%]="barWidth(item)"></div>
+          </div>
+
+          <p class="figures">
+            <span><strong>{{ item.spent | money }}</strong> of {{ item.monthlyLimit | money }}</span>
+            <span class="percent">{{ item.percentUsed }}%</span>
+          </p>
+          <p class="left">
+            {{ item.remaining < 0 ? 'Over by ' : 'Left: ' }}{{ (item.remaining < 0 ? -item.remaining : item.remaining) | money }}
+          </p>
+
+          @if (editingId() === item.budgetId) {
+            <form class="inline-form edit" (submit)="$event.preventDefault(); saveEdit(item)" novalidate>
+              <div class="field grow">
+                <label [for]="'limit-' + item.budgetId">New monthly limit</label>
+                <input [id]="'limit-' + item.budgetId" type="number" inputmode="decimal" step="0.01" min="0.01"
+                       [formControl]="editLimit" [attr.aria-invalid]="editLimit.touched && editLimit.invalid" />
+                @if (editLimit.touched && editLimit.invalid) {
+                  <p class="field-error">
+                    {{ editLimit.hasError('decimals') ? 'Use at most 2 decimal places.' : 'Enter an amount greater than 0.' }}
+                  </p>
+                }
+              </div>
+              <button type="submit" class="btn btn-primary btn-auto" [disabled]="busy()">Save</button>
+              <button type="button" class="btn btn-secondary btn-auto" (click)="cancelEdit()">Cancel</button>
+            </form>
+            <p class="hint">Applies from {{ monthLabel() }} onwards. Earlier months keep their old limit.</p>
+          } @else {
+            <button type="button" class="btn btn-secondary btn-auto" (click)="startEdit(item)"
+                    [attr.aria-label]="'Change limit for ' + item.categoryName">Change limit</button>
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    <div class="state">
+      <p>No budgets for {{ monthLabel() }} yet. Set one below.</p>
+    </div>
+  }
+
+  <section class="panel" aria-labelledby="add-title">
+    <h2 id="add-title">Set a budget for {{ monthLabel() }}</h2>
+    @if (unbudgeted().length === 0) {
+      <p class="empty">Every category already has a budget this month. Use “Change limit” above to adjust one.</p>
+    } @else {
+      <form class="inline-form" [formGroup]="addForm" (ngSubmit)="add()" novalidate>
+        <div class="field grow">
+          <label for="b-category">Category</label>
+          <select id="b-category" formControlName="categoryId"
+                  [attr.aria-invalid]="addForm.controls.categoryId.touched && addForm.controls.categoryId.invalid">
+            <option value="" disabled>Choose a category</option>
+            @for (category of unbudgeted(); track category.id) {
+              <option [value]="category.id">{{ category.name }}</option>
+            }
+          </select>
+          @if (addForm.controls.categoryId.touched && addForm.controls.categoryId.invalid) {
+            <p class="field-error">Choose a category.</p>
+          }
+        </div>
+        <div class="field grow">
+          <label for="b-limit">Monthly limit</label>
+          <input id="b-limit" type="number" inputmode="decimal" step="0.01" min="0.01" formControlName="limit"
+                 [attr.aria-invalid]="addForm.controls.limit.touched && addForm.controls.limit.invalid" />
+          @if (addForm.controls.limit.touched && addForm.controls.limit.invalid) {
+            <p class="field-error">
+              {{ addForm.controls.limit.hasError('decimals') ? 'Use at most 2 decimal places.' : 'Enter an amount greater than 0.' }}
+            </p>
+          }
+        </div>
+        <button type="submit" class="btn btn-primary btn-auto" [disabled]="busy()">Set budget</button>
+      </form>
+      <p class="hint">The limit applies from {{ monthLabel() }} until you set a new one.</p>
+    }
+  </section>
+}

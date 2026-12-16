@@ -28,6 +28,30 @@ export function todayIso(now = new Date()): string {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
+const monthName = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' });
+
+/** Current month as "yyyy-MM" (the value of <input type="month">). */
+export function currentMonth(now = new Date()): string {
+  return todayIso(now).slice(0, 7);
+}
+
+/** True for a real "yyyy-MM" month. */
+export function isMonth(value: string | null | undefined): value is string {
+  return /^\d{4}-(0[1-9]|1[0-2])$/.test(value ?? '') && Number((value as string).slice(0, 4)) >= 2000;
+}
+
+/** "2026-12" plus or minus a number of months, as "yyyy-MM". */
+export function addMonths(month: string, delta: number): string {
+  const index = Number(month.slice(0, 4)) * 12 + (Number(month.slice(5, 7)) - 1) + delta;
+  const year = Math.floor(index / 12);
+  return `${String(year).padStart(4, '0')}-${String((index % 12) + 1).padStart(2, '0')}`;
+}
+
+/** "2026-12" as "December 2026". */
+export function formatMonth(month: string): string {
+  return monthName.format(new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1, 1));
+}
+
 @Pipe({ name: 'money' })
 export class MoneyPipe implements PipeTransform {
   transform(value: number | null | undefined): string {

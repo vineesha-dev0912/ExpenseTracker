@@ -16,7 +16,7 @@ export class Dashboard {
   protected readonly sections = [
     { title: 'Expenses', text: 'Add, edit and search your spending.', link: '/expenses' },
     { title: 'Categories', text: 'Group your spending your own way.', link: '/categories' },
-    { title: 'Budgets', text: 'Set monthly limits and see how much is left.', link: null },
+    { title: 'Budgets', text: 'Set monthly limits and see how much is left.', link: '/budgets' },
     { title: 'Reports', text: 'Charts of where your money goes.', link: null },
   ];
 }

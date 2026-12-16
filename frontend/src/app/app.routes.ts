@@ -41,6 +41,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/categories/categories-page').then((m) => m.CategoriesPage),
       },
       {
+        path: 'budgets',
+        title: 'Budgets · Expense Tracker',
+        loadComponent: () => import('./features/budgets/budgets-page').then((m) => m.BudgetsPage),
+      },
+      {
         path: 'dashboard',
         title: 'Dashboard · Expense Tracker',
         loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
