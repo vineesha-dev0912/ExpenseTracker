@@ -22,6 +22,13 @@ namespace ExpenseTracker.Infrastructure.Persistence.Repositories
         public Task<Category?> GetByIdAsync(Guid id) =>
             _context.Categories.FirstOrDefaultAsync(c => c.Id == id);
 
+        public Task<Category?> GetVisibleAsync(Guid userId, Guid id) =>
+            _context.Categories.AsNoTracking()
+                .FirstOrDefaultAsync(c => c.Id == id && (c.UserId == null || c.UserId == userId));
+
+        public Task<bool> HasExpensesAsync(Guid categoryId) =>
+            _context.Expenses.AnyAsync(e => e.CategoryId == categoryId); // the query filter hides soft-deleted rows
+
         public Task<bool> NameExistsAsync(Guid userId, string name, Guid? excludeId = null)
         {
             var lower = name.ToLower();
@@ -45,6 +52,11 @@ namespace ExpenseTracker.Infrastructure.Persistence.Repositories
 
         public async Task RemoveAsync(Category category)
         {
+            // Soft-deleted expenses still point at the category: purge them so the delete can go through.
+            await _context.Expenses.IgnoreQueryFilters()
+                .Where(e => e.CategoryId == category.Id && e.IsDeleted)
+                .ExecuteDeleteAsync();
+
             _context.Categories.Remove(category);
             await _context.SaveChangesAsync();
         }

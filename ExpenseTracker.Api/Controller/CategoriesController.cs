@@ -1,5 +1,4 @@
 using ExpenseTracker.Api.Extensions;
-using ExpenseTracker.Application.Common;
 using ExpenseTracker.Application.Features.Categories;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
@@ -34,43 +33,28 @@ public class CategoriesController : ControllerBase
     public async Task<ActionResult<CategoryDto>> Create(CreateCategoryRequest request)
     {
         var validation = await _createValidator.ValidateAsync(request);
-        if (!validation.IsValid) return ValidationFailed(validation);
+        if (!validation.IsValid) return this.ValidationFailed(validation);
 
         var result = await _service.CreateAsync(User.GetUserId(), request);
         return result.IsSuccess
             ? CreatedAtAction(nameof(GetAll), new { id = result.Value!.Id }, result.Value)
-            : ToProblem(result);
+            : this.ToProblem(result);
     }
 
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<CategoryDto>> Update(Guid id, UpdateCategoryRequest request)
     {
         var validation = await _updateValidator.ValidateAsync(request);
-        if (!validation.IsValid) return ValidationFailed(validation);
+        if (!validation.IsValid) return this.ValidationFailed(validation);
 
         var result = await _service.UpdateAsync(User.GetUserId(), id, request);
-        return result.IsSuccess ? Ok(result.Value) : ToProblem(result);
+        return result.IsSuccess ? Ok(result.Value) : this.ToProblem(result);
     }
 
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id)
     {
         var result = await _service.DeleteAsync(User.GetUserId(), id);
-        return result.IsSuccess ? NoContent() : ToProblem(result);
-    }
-
-    private ActionResult ToProblem<T>(ServiceResult<T> result) => result.Status switch
-    {
-        ResultStatus.NotFound => NotFound(new ProblemDetails { Title = result.Error, Status = 404 }),
-        ResultStatus.Forbidden => StatusCode(403, new ProblemDetails { Title = result.Error, Status = 403 }),
-        ResultStatus.Conflict => Conflict(new ProblemDetails { Title = result.Error, Status = 409 }),
-        _ => StatusCode(500)
-    };
-
-    private ActionResult ValidationFailed(FluentValidation.Results.ValidationResult validation)
-    {
-        foreach (var error in validation.Errors)
-            ModelState.AddModelError(error.PropertyName, error.ErrorMessage);
-        return ValidationProblem(ModelState);
+        return result.IsSuccess ? NoContent() : this.ToProblem(result);
     }
 }
