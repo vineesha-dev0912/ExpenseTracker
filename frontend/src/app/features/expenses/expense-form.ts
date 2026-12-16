@@ -1,31 +1,16 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
-import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { CategoriesService } from '../../core/api/categories.service';
 import { ExpensesService } from '../../core/api/expenses.service';
 import { todayIso } from '../../core/format/format';
+import { MAX_AMOUNT, maxTwoDecimals, notBeforeYear2000 } from '../../core/forms/validators';
 import { describeError } from '../../core/http/api-error';
 import { Category } from '../../core/models/category.models';
 import { ExpenseInput, PAYMENT_METHODS, PAYMENT_METHOD_LABELS, PaymentMethod } from '../../core/models/expense.models';
 
 export const MAX_NOTE = 500;
-export const MAX_AMOUNT = 9_999_999_999_999.99;
-
-/** At most two decimal places (money). Works on cents to avoid 0.1 + 0.2 style float noise. */
-export function maxTwoDecimals(control: AbstractControl): ValidationErrors | null {
-  const value = control.value;
-  if (typeof value !== 'number' || Number.isNaN(value)) return null;
-  const cents = value * 100;
-  return Math.abs(cents - Math.round(cents)) < 1e-6 ? null : { decimals: true };
-}
-
-/** The API rejects dates before 2000. */
-export function notBeforeYear2000(control: AbstractControl): ValidationErrors | null {
-  const value = control.value;
-  return typeof value === 'string' && value !== '' && value < '2000-01-01' ? { tooOld: true } : null;
-}
-
 @Component({
   selector: 'app-expense-form',
   imports: [ReactiveFormsModule, RouterLink],

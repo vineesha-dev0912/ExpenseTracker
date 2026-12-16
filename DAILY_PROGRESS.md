@@ -63,7 +63,7 @@
 - [x] **Day 3:** Expense list (paginated, filterable)
 - [x] **Day 4:** Expense add/edit form
 - [x] **Day 5:** Expense delete with confirmation
-- [ ] **Weekend:** Budget setup UI, budget-vs-actual indicator (progress bar / color-coded)
+- [x] **Weekend:** Budget setup UI, budget-vs-actual indicator (progress bar / color-coded)
 
 ✅ **Checkpoint:** Fully manage categories, expenses, and budgets through the UI — no Swagger/Postman needed.
 

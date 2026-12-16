@@ -38,6 +38,7 @@ public class BudgetsApiTests
 
         var empty = (await client.GetAsync<BudgetOverviewDto>("/api/budgets")).Items.Single();
         Assert.Equal((0m, 500m, 0m, BudgetStatus.Ok), (empty.Spent, empty.Remaining, empty.PercentUsed, empty.Status));
+        Assert.Equal(FirstOfMonth(Today), empty.EffectiveMonth);
 
         await client.AddExpenseAsync(food, 450m, Today);
         var warning = (await client.GetAsync<BudgetOverviewDto>("/api/budgets")).Items.Single();

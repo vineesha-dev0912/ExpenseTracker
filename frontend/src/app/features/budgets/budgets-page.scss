@@ -1,0 +1,142 @@
+.month-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.month-name {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+
+  input[type='month'] {
+    min-height: 2.5rem;
+    padding: 0.35rem 0.6rem;
+    font: inherit;
+    border: 1px solid #b9c0d0;
+    border-radius: 8px;
+    background: #fff;
+  }
+
+  strong {
+    font-size: 1.1rem;
+    min-width: 8.5rem;
+  }
+}
+
+.totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 1rem;
+  margin: 0 0 1.25rem;
+
+  dt {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  dd {
+    margin: 0.15rem 0 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .negative {
+    color: var(--danger);
+  }
+}
+
+.budgets {
+  list-style: none;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+}
+
+.budget {
+  --tone: #1a7f4b;
+  --tone-soft: #e6f4ec;
+  --tone-text: #14633b;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.25rem;
+
+  &.status-warning {
+    --tone: #d97706;
+    --tone-soft: #fdf1dc;
+    --tone-text: #8a4b04;
+  }
+
+  &.status-over {
+    --tone: var(--danger);
+    --tone-soft: var(--danger-soft);
+    --tone-text: var(--danger);
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+}
+
+.budget-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.pill {
+  padding: 0.15rem 0.65rem;
+  border-radius: 999px;
+  background: var(--tone-soft);
+  color: var(--tone-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.bar {
+  height: 0.7rem;
+  background: #e8ebf3;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: var(--tone);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.figures {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0.6rem 0 0;
+  font-variant-numeric: tabular-nums;
+
+  .percent {
+    font-weight: 700;
+    color: var(--tone-text);
+  }
+}
+
+.left {
+  margin: 0.15rem 0 0.9rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.edit {
+  margin-top: 0.25rem;
+}
