@@ -71,9 +71,9 @@
 
 ## Week 6 — Dashboard, Testing, Deployment
 
-- [ ] **Day 1:** Dashboard: total spend for current month
-- [ ] **Day 2:** Dashboard: category breakdown pie/donut chart
-- [ ] **Day 3:** Dashboard: spend trend chart
+- [x] **Day 1:** Dashboard: total spend for current month
+- [x] **Day 2:** Dashboard: category breakdown pie/donut chart
+- [x] **Day 3:** Dashboard: spend trend chart
 - [ ] **Day 4:** Playwright E2E test (register → login → add expense → see it on dashboard); Dockerize backend
 - [ ] **Day 5:** docker-compose with PostgreSQL, deploy backend (Azure App Service / Render), deploy frontend, fix CORS/env issues
 - [ ] **Weekend:** Write README (architecture diagram, setup steps, screenshots/GIF), final polish pass

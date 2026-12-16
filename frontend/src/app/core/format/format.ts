@@ -47,6 +47,19 @@ export function addMonths(month: string, delta: number): string {
   return `${String(year).padStart(4, '0')}-${String((index % 12) + 1).padStart(2, '0')}`;
 }
 
+const shortMonthName = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric' });
+const compactMoney = new Intl.NumberFormat(CURRENCY.locale, { style: 'currency', currency: CURRENCY.code, notation: 'compact', maximumFractionDigits: 1 });
+
+/** "2026-12" as "Dec 2026" (for chart labels). */
+export function formatMonthShort(month: string): string {
+  return shortMonthName.format(new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1, 1));
+}
+
+/** 125000 as "₹1.3L" style short money, for chart axes. */
+export function formatCompactMoney(amount: number): string {
+  return compactMoney.format(amount);
+}
+
 /** "2026-12" as "December 2026". */
 export function formatMonth(month: string): string {
   return monthName.format(new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1, 1));
