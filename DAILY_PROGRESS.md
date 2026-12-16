@@ -6,10 +6,10 @@
 
 ## Week 1 — Foundation + Auth Backend
 
-- [ ] **Day 1:** Create solution, set up Clean Architecture folders (Domain, Application, Infrastructure, Api)
-- [ ] **Day 2:** Configure PostgreSQL connection, first EF Core migration
-- [ ] **Day 3:** `User` entity, register endpoint, password hashing (BCrypt)
-- [ ] **Day 4:** Login endpoint, JWT generation
+- [x] **Day 1:** Create solution, set up Clean Architecture folders (Domain, Application, Infrastructure, Api)
+- [x] **Day 2:** Configure PostgreSQL connection, first EF Core migration
+- [x] **Day 3:** `User` entity, register endpoint, password hashing (BCrypt)
+- [x] **Day 4:** Login endpoint, JWT generation
 - [ ] **Day 5:** Test full auth flow in Swagger (register → login → protected endpoint)
 - [ ] **Weekend:** (Stretch) Refresh token support; write 2–3 unit tests for auth logic
 
@@ -19,8 +19,8 @@
 
 ## Week 2 — Categories + Expenses Backend
 
-- [ ] **Day 1:** `Category` entity + repository interface + EF implementation, seed default categories
-- [ ] **Day 2:** Category CRUD endpoints + FluentValidation
+- [x] **Day 1:** `Category` entity + repository interface + EF implementation, seed default categories
+- [x] **Day 2:** Category CRUD endpoints + FluentValidation
 - [ ] **Day 3:** `Expense` entity, start CRUD endpoints
 - [ ] **Day 4:** Finish Expense CRUD, DTOs for all endpoints (no EF entities exposed)
 - [ ] **Day 5:** Pagination + filtering on `GET /expenses` (date range, category)
