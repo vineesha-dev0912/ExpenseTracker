@@ -64,6 +64,31 @@ public class ExpensesApiTests
     }
 
     [IntegrationFact]
+    public async Task Update_WorksWhenTheCategoryIsNotChanged()
+    {
+        // Regression: editing the amount, date, method or note while keeping the same category used to fail with a 500,
+        // because EF Core was given a second copy of the category it already tracked.
+        var client = await _factory.SignedInClientAsync();
+        var food = await DefaultCategoryAsync(client);
+        var created = await CreateAsync(client, Body(food, 100m, "2026-12-01", "Cash", "cab"));
+
+        var update = await client.PutAsJsonAsync($"/api/expenses/{created.Id}", Body(food, 180m, "2026-12-02", "Upi", "cab home"));
+        Assert.Equal(HttpStatusCode.OK, update.StatusCode);
+        var after = (await update.Content.ReadFromJsonAsync<ExpenseDto>(ApiFactory.Json))!;
+        Assert.Equal(("Food", 180m, PaymentMethod.Upi, "cab home"), (after.CategoryName, after.Amount, after.PaymentMethod, after.Note));
+
+        var stored = await client.GetFromJsonAsync<ExpenseDto>($"/api/expenses/{created.Id}", ApiFactory.Json);
+        Assert.Equal((180m, "Food", new DateOnly(2026, 12, 2)), (stored!.Amount, stored.CategoryName, stored.Date));
+
+        // and again, now moving it to another category and back
+        var transport = await DefaultCategoryAsync(client, "Transport");
+        var moved = await client.PutAsJsonAsync($"/api/expenses/{created.Id}", Body(transport, 180m));
+        Assert.Equal("Transport", (await moved.Content.ReadFromJsonAsync<ExpenseDto>(ApiFactory.Json))!.CategoryName);
+        var back = await client.PutAsJsonAsync($"/api/expenses/{created.Id}", Body(food, 180m));
+        Assert.Equal("Food", (await back.Content.ReadFromJsonAsync<ExpenseDto>(ApiFactory.Json))!.CategoryName);
+    }
+
+    [IntegrationFact]
     public async Task InvalidInput_IsRejected()
     {
         var client = await _factory.SignedInClientAsync();
