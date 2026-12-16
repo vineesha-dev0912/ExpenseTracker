@@ -1,0 +1,126 @@
+<div class="page-header">
+  <div>
+    <h1>Expenses</h1>
+    <p class="lead">Everything you have spent, newest first.</p>
+  </div>
+  <a routerLink="/expenses/new" class="btn btn-primary btn-auto">Add expense</a>
+</div>
+
+<form class="filters panel" [formGroup]="filters" role="search" aria-label="Filter expenses" (submit)="$event.preventDefault()">
+  <div class="field">
+    <label for="f-search">Search notes</label>
+    <input id="f-search" type="search" formControlName="search" placeholder="e.g. coffee" autocomplete="off" />
+  </div>
+  <div class="field">
+    <label for="f-from">From</label>
+    <input id="f-from" type="date" formControlName="from" />
+  </div>
+  <div class="field">
+    <label for="f-to">To</label>
+    <input id="f-to" type="date" formControlName="to" />
+  </div>
+  <div class="field">
+    <label for="f-category">Category</label>
+    <select id="f-category" formControlName="categoryId">
+      <option value="">All categories</option>
+      @for (category of categories(); track category.id) {
+        <option [value]="category.id">{{ category.name }}</option>
+      }
+    </select>
+  </div>
+  <div class="field">
+    <label for="f-method">Payment method</label>
+    <select id="f-method" formControlName="paymentMethod">
+      <option value="">All methods</option>
+      @for (method of methods; track method) {
+        <option [value]="method">{{ methodLabels[method] }}</option>
+      }
+    </select>
+  </div>
+  @if (filtersActive()) {
+    <button type="button" class="btn btn-secondary btn-auto clear" (click)="clearFilters()">Clear filters</button>
+  }
+</form>
+
+@if (actionError(); as message) {
+  <p class="alert alert-error" role="alert">{{ message }}</p>
+}
+
+@if (loading()) {
+  <p class="state" role="status">Loading expenses…</p>
+} @else if (loadError(); as message) {
+  <div class="state state-error" role="alert">
+    <p>{{ message }}</p>
+    <button type="button" class="btn btn-secondary" (click)="reload()">Try again</button>
+  </div>
+} @else if (result(); as page) {
+  @if (page.totalCount === 0) {
+    <div class="state">
+      @if (filtersActive()) {
+        <p>No expenses match these filters.</p>
+        <button type="button" class="btn btn-secondary" (click)="clearFilters()">Clear filters</button>
+      } @else {
+        <p>You have not added any expenses yet.</p>
+        <a routerLink="/expenses/new" class="btn btn-primary btn-auto">Add your first expense</a>
+      }
+    </div>
+  } @else {
+    <div class="table-wrap">
+      <table class="data">
+        <caption class="sr-only">Expenses, page {{ page.page }} of {{ page.totalPages }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Category</th>
+            <th scope="col">Note</th>
+            <th scope="col">Payment</th>
+            <th scope="col" class="num">Amount</th>
+            <th scope="col"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (expense of page.items; track expense.id) {
+            <tr>
+              <td data-label="Date">{{ expense.date | isoDay }}</td>
+              <td data-label="Category">{{ expense.categoryName }}</td>
+              <td data-label="Note" class="note">{{ expense.note || '—' }}</td>
+              <td data-label="Payment">{{ methodLabels[expense.paymentMethod] }}</td>
+              <td data-label="Amount" class="num">{{ expense.amount | money }}</td>
+              <td class="actions-cell">
+                @if (deletingId() === expense.id) {
+                  <span class="confirm" role="group" aria-label="Confirm delete">
+                    <span>Delete this expense?</span>
+                    <button type="button" class="btn btn-danger btn-auto" [disabled]="busy()" (click)="confirmDelete(expense)">Yes, delete</button>
+                    <button type="button" class="btn btn-secondary btn-auto" (click)="cancelDelete()">Cancel</button>
+                  </span>
+                } @else {
+                  <a class="btn btn-secondary btn-auto" [routerLink]="['/expenses', expense.id, 'edit']"
+                     [attr.aria-label]="'Edit expense of ' + (expense.amount | money) + ' on ' + (expense.date | isoDay)">Edit</a>
+                  <button type="button" class="btn btn-danger-ghost btn-auto" (click)="askDelete(expense)"
+                          [attr.aria-label]="'Delete expense of ' + (expense.amount | money) + ' on ' + (expense.date | isoDay)">Delete</button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager" aria-label="Pagination">
+      <span class="count">{{ page.totalCount }} {{ page.totalCount === 1 ? 'expense' : 'expenses' }}</span>
+      <div class="pager-controls">
+        <label class="size">
+          Per page
+          <select (change)="changePageSize($event)">
+            @for (size of pageSizes; track size) {
+              <option [value]="size" [selected]="size === page.pageSize">{{ size }}</option>
+            }
+          </select>
+        </label>
+        <button type="button" class="btn btn-secondary btn-auto" [disabled]="page.page <= 1" (click)="goToPage(page.page - 1)">Previous</button>
+        <span aria-live="polite">Page {{ page.page }} of {{ page.totalPages }}</span>
+        <button type="button" class="btn btn-secondary btn-auto" [disabled]="page.page >= page.totalPages" (click)="goToPage(page.page + 1)">Next</button>
+      </div>
+    </nav>
+  }
+}

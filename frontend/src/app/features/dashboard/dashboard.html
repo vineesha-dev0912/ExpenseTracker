@@ -2,12 +2,16 @@
   <h1 id="dashboard-title">Dashboard</h1>
   <p class="lead">Signed in as <strong>{{ email() }}</strong>.</p>
 
-  <ul class="cards" aria-label="Coming soon">
-    @for (item of upcoming; track item.title) {
+  <ul class="cards" aria-label="Sections">
+    @for (item of sections; track item.title) {
       <li class="card">
         <h2>{{ item.title }}</h2>
         <p>{{ item.text }}</p>
-        <span class="badge">Coming soon</span>
+        @if (item.link; as link) {
+          <a class="btn btn-secondary btn-auto" [routerLink]="link">Open {{ item.title.toLowerCase() }}</a>
+        } @else {
+          <span class="badge">Coming soon</span>
+        }
       </li>
     }
   </ul>

@@ -1,0 +1,80 @@
+<div class="page-header">
+  <div>
+    <h1>{{ isEdit ? 'Edit expense' : 'Add expense' }}</h1>
+    <p class="lead">Amount, date and category are required.</p>
+  </div>
+</div>
+
+@if (loading()) {
+  <p class="state" role="status">Loading…</p>
+} @else if (loadError(); as message) {
+  <div class="state state-error" role="alert">
+    <p>{{ message }}</p>
+    <a routerLink="/expenses" class="btn btn-secondary btn-auto">Back to expenses</a>
+  </div>
+} @else {
+  <form class="panel form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (error(); as message) {
+      <p class="alert alert-error" role="alert">{{ message }}</p>
+    }
+
+    <div class="field">
+      <label for="amount">Amount</label>
+      <input id="amount" type="number" inputmode="decimal" step="0.01" min="0.01" formControlName="amount"
+             [attr.aria-invalid]="form.controls.amount.touched && form.controls.amount.invalid" />
+      @if (form.controls.amount.touched && form.controls.amount.invalid) {
+        <p class="field-error">
+          @if (form.controls.amount.hasError('required')) { Enter the amount. }
+          @else if (form.controls.amount.hasError('min')) { The amount must be greater than 0. }
+          @else if (form.controls.amount.hasError('decimals')) { Use at most 2 decimal places. }
+          @else { That amount is too large. }
+        </p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="date">Date</label>
+      <input id="date" type="date" formControlName="date"
+             [attr.aria-invalid]="form.controls.date.touched && form.controls.date.invalid" />
+      @if (form.controls.date.touched && form.controls.date.invalid) {
+        <p class="field-error">{{ form.controls.date.hasError('required') ? 'Choose a date.' : 'The date is not valid.' }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="category">Category</label>
+      <select id="category" formControlName="categoryId"
+              [attr.aria-invalid]="form.controls.categoryId.touched && form.controls.categoryId.invalid">
+        <option value="" disabled>Choose a category</option>
+        @for (category of categories(); track category.id) {
+          <option [value]="category.id">{{ category.name }}</option>
+        }
+      </select>
+      @if (form.controls.categoryId.touched && form.controls.categoryId.invalid) {
+        <p class="field-error">Choose a category.</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="method">Payment method</label>
+      <select id="method" formControlName="paymentMethod">
+        @for (method of methods; track method) {
+          <option [value]="method">{{ methodLabels[method] }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="note">Note <span class="optional">(optional)</span></label>
+      <textarea id="note" rows="3" formControlName="note" [maxlength]="maxNote"></textarea>
+      <p class="hint">{{ form.controls.note.value.length }} / {{ maxNote }}</p>
+    </div>
+
+    <div class="buttons">
+      <button type="submit" class="btn btn-primary btn-auto" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : isEdit ? 'Save changes' : 'Add expense' }}
+      </button>
+      <a routerLink="/expenses" class="btn btn-secondary btn-auto">Cancel</a>
+    </div>
+  </form>
+}

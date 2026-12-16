@@ -1,0 +1,88 @@
+<div class="page-header">
+  <div>
+    <h1>Categories</h1>
+    <p class="lead">Group your spending. The default categories are always there; add your own too.</p>
+  </div>
+</div>
+
+@if (loading()) {
+  <p class="state" role="status">Loading categories…</p>
+} @else if (loadError(); as message) {
+  <div class="state state-error" role="alert">
+    <p>{{ message }}</p>
+    <button type="button" class="btn btn-secondary" (click)="load()">Try again</button>
+  </div>
+} @else {
+  @if (actionError(); as message) {
+    <p class="alert alert-error" role="alert">{{ message }}</p>
+  }
+
+  <section class="panel" aria-labelledby="add-title">
+    <h2 id="add-title">Add a category</h2>
+    <form class="inline-form" (submit)="$event.preventDefault(); add()" novalidate>
+      <div class="field grow">
+        <label for="new-category">Name</label>
+        <input id="new-category" type="text" [formControl]="newName" [maxlength]="maxLength" autocomplete="off"
+               [attr.aria-invalid]="newName.touched && newName.invalid" />
+        @if (newName.touched && newName.invalid) {
+          <p class="field-error">Enter a name (up to {{ maxLength }} characters).</p>
+        }
+      </div>
+      <button type="submit" class="btn btn-primary btn-auto" [disabled]="busy()">Add category</button>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="custom-title">
+    <h2 id="custom-title">Your categories</h2>
+    @if (custom().length === 0) {
+      <p class="empty">You have not added any categories yet.</p>
+    } @else {
+      <ul class="rows">
+        @for (category of custom(); track category.id) {
+          <li class="row">
+            @if (editingId() === category.id) {
+              <form class="inline-form grow" (submit)="$event.preventDefault(); saveEdit(category)" novalidate>
+                <div class="field grow">
+                  <label class="sr-only" [for]="'edit-' + category.id">Category name</label>
+                  <input [id]="'edit-' + category.id" type="text" [formControl]="editName" [maxlength]="maxLength"
+                         autocomplete="off" [attr.aria-invalid]="editName.touched && editName.invalid" />
+                  @if (editName.touched && editName.invalid) {
+                    <p class="field-error">Enter a name (up to {{ maxLength }} characters).</p>
+                  }
+                </div>
+                <button type="submit" class="btn btn-primary btn-auto" [disabled]="busy()">Save</button>
+                <button type="button" class="btn btn-secondary btn-auto" (click)="cancelEdit()">Cancel</button>
+              </form>
+            } @else {
+              <span class="name">{{ category.name }}</span>
+              @if (deletingId() === category.id) {
+                <span class="confirm" role="group" [attr.aria-label]="'Delete ' + category.name">
+                  <span>Delete “{{ category.name }}”?</span>
+                  <button type="button" class="btn btn-danger btn-auto" [disabled]="busy()" (click)="confirmDelete(category)">Yes, delete</button>
+                  <button type="button" class="btn btn-secondary btn-auto" (click)="cancelDelete()">Cancel</button>
+                </span>
+              } @else {
+                <span class="actions">
+                  <button type="button" class="btn btn-secondary btn-auto" (click)="startEdit(category)"
+                          [attr.aria-label]="'Rename ' + category.name">Rename</button>
+                  <button type="button" class="btn btn-danger-ghost btn-auto" (click)="askDelete(category)"
+                          [attr.aria-label]="'Delete ' + category.name">Delete</button>
+                </span>
+              }
+            }
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="panel" aria-labelledby="default-title">
+    <h2 id="default-title">Default categories</h2>
+    <ul class="chips">
+      @for (category of defaults(); track category.id) {
+        <li class="chip">{{ category.name }}</li>
+      }
+    </ul>
+    <p class="hint">Default categories cannot be renamed or deleted.</p>
+  </section>
+}

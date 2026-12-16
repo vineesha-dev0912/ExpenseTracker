@@ -58,11 +58,11 @@
 
 ## Week 5 — Angular: Core Features
 
-- [ ] **Day 1:** Category list UI
-- [ ] **Day 2:** Category add/edit UI
-- [ ] **Day 3:** Expense list (paginated, filterable)
-- [ ] **Day 4:** Expense add/edit form
-- [ ] **Day 5:** Expense delete with confirmation
+- [x] **Day 1:** Category list UI
+- [x] **Day 2:** Category add/edit UI
+- [x] **Day 3:** Expense list (paginated, filterable)
+- [x] **Day 4:** Expense add/edit form
+- [x] **Day 5:** Expense delete with confirmation
 - [ ] **Weekend:** Budget setup UI, budget-vs-actual indicator (progress bar / color-coded)
 
 ✅ **Checkpoint:** Fully manage categories, expenses, and budgets through the UI — no Swagger/Postman needed.
