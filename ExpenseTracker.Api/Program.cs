@@ -1,6 +1,8 @@
 using System.Text;
 using ExpenseTracker.Application.Common.Interfaces;
 using ExpenseTracker.Application.Features.Auth;
+using ExpenseTracker.Application.Features.Categories;
+using FluentValidation;
 using ExpenseTracker.Infrastructure.Auth;
 using ExpenseTracker.Infrastructure.Persistence;
 using ExpenseTracker.Infrastructure.Persistence.Repositories;
@@ -35,6 +37,18 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // Repositories & services
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddValidatorsFromAssemblyContaining<CreateCategoryRequestValidator>();
+
+// Errors come back as RFC 7807 problem details, never as stack traces.
+builder.Services.AddProblemDetails();
+
+// CORS: only the frontend origins listed in Cors:AllowedOrigins (default: the Angular dev server).
+var corsOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+    ?? new[] { "http://localhost:4200" };
+builder.Services.AddCors(options => options.AddPolicy("Frontend", policy =>
+    policy.WithOrigins(corsOrigins).AllowAnyHeader().AllowAnyMethod()));
 builder.Services.AddSingleton<IPasswordHasher, PasswordHasherService>();
 builder.Services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
 
@@ -69,6 +83,8 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
+app.UseExceptionHandler();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -77,9 +93,14 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseCors("Frontend");
+
 app.UseAuthentication(); // who are you?
 app.UseAuthorization();  // are you allowed?
 
 app.MapControllers();
 
 app.Run();
+
+// Lets integration tests start the API with WebApplicationFactory<Program>.
+public partial class Program { }
