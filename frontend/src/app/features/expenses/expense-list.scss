@@ -1,0 +1,148 @@
+.filters {
+  display: grid;
+  gap: 0.75rem 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  align-items: end;
+
+  .field {
+    margin: 0;
+  }
+
+  .clear {
+    justify-self: start;
+  }
+}
+
+.table-wrap {
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.data {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 0.7rem 0.9rem;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  thead th {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+
+  tbody tr + tr td {
+    border-top: 1px solid var(--border);
+  }
+
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .note {
+    max-width: 20rem;
+    overflow-wrap: anywhere;
+  }
+}
+
+.actions-cell {
+  white-space: nowrap;
+  text-align: right;
+
+  > * + * {
+    margin-left: 0.4rem;
+  }
+}
+
+.confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.pager {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  color: var(--muted);
+}
+
+.pager-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.size select {
+  width: auto;
+  margin-left: 0.35rem;
+  min-height: 2.25rem;
+  padding: 0.3rem 0.5rem;
+}
+
+/* On phones each row becomes a small card, so nothing needs sideways scrolling. */
+@media (max-width: 42rem) {
+  .data thead {
+    position: absolute;
+    left: -999px;
+  }
+
+  .data,
+  .data tbody,
+  .data tr,
+  .data td {
+    display: block;
+    width: 100%;
+  }
+
+  .data tbody tr {
+    padding: 0.6rem 0.9rem;
+  }
+
+  .data tbody tr + tr {
+    border-top: 1px solid var(--border);
+  }
+
+  .data tbody tr + tr td {
+    border-top: 0;
+  }
+
+  .data td {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.25rem 0;
+    text-align: right;
+
+    &::before {
+      content: attr(data-label);
+      font-weight: 600;
+      color: var(--muted);
+      text-align: left;
+    }
+  }
+
+  .data td.actions-cell {
+    justify-content: flex-end;
+
+    &::before {
+      content: none;
+    }
+  }
+}

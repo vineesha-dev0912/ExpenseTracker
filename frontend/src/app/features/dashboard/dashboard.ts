@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 
 @Component({
   selector: 'app-dashboard',
+  imports: [RouterLink],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -10,10 +12,11 @@ import { AuthService } from '../../core/auth/auth.service';
 export class Dashboard {
   protected readonly email = inject(AuthService).email;
 
-  /** Sections that arrive in the next phases; shown so the shell does not look empty. */
-  protected readonly upcoming = [
-    { title: 'Expenses', text: 'Add, edit and search your spending.' },
-    { title: 'Budgets', text: 'Set monthly limits and see how much is left.' },
-    { title: 'Reports', text: 'Charts of where your money goes.' },
+  /** `link` set = the page exists; otherwise it arrives in a later phase. */
+  protected readonly sections = [
+    { title: 'Expenses', text: 'Add, edit and search your spending.', link: '/expenses' },
+    { title: 'Categories', text: 'Group your spending your own way.', link: '/categories' },
+    { title: 'Budgets', text: 'Set monthly limits and see how much is left.', link: null },
+    { title: 'Reports', text: 'Charts of where your money goes.', link: null },
   ];
 }

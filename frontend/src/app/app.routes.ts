@@ -21,6 +21,26 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       {
+        path: 'expenses',
+        title: 'Expenses · Expense Tracker',
+        loadComponent: () => import('./features/expenses/expense-list').then((m) => m.ExpenseList),
+      },
+      {
+        path: 'expenses/new',
+        title: 'Add expense · Expense Tracker',
+        loadComponent: () => import('./features/expenses/expense-form').then((m) => m.ExpenseForm),
+      },
+      {
+        path: 'expenses/:id/edit',
+        title: 'Edit expense · Expense Tracker',
+        loadComponent: () => import('./features/expenses/expense-form').then((m) => m.ExpenseForm),
+      },
+      {
+        path: 'categories',
+        title: 'Categories · Expense Tracker',
+        loadComponent: () => import('./features/categories/categories-page').then((m) => m.CategoriesPage),
+      },
+      {
         path: 'dashboard',
         title: 'Dashboard · Expense Tracker',
         loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),

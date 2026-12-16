@@ -1,0 +1,15 @@
+.form {
+  max-width: 32rem;
+}
+
+.optional {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.buttons {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
