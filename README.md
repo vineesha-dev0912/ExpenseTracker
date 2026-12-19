@@ -2,6 +2,10 @@
 
 A full-stack personal expense tracker: record what you spend, group it into categories, set monthly budgets and see where the money goes. Built to show a clean ASP.NET Core API, a modern Angular frontend, and the testing and deployment work around them.
 
+**Live demo:** https://expense-tracker-indol-kappa-31.vercel.app
+
+> Hosted on free tiers: the Angular app on Vercel, the ASP.NET Core API on Render and PostgreSQL on Neon. The API sleeps when idle, so the first request after a break can take up to a minute. Please register your own account and do not enter real financial data.
+
 ![Dashboard](docs/screenshots/dashboard.png)
 
 ## Features
@@ -175,7 +179,7 @@ The full requirements are in [REQUIREMENTS.md](REQUIREMENTS.md); the build log i
 | Budgets (FR-16 to FR-19) | Done. |
 | Reports and dashboard (FR-20 to FR-24) | Done. |
 | CSV export (FR-25, stretch) | Not built. |
-| Non-functional | Done: JWT on every non-auth endpoint, per-user data, paginated lists, FluentValidation, DTOs, decimal money, Swagger, tests at three levels, containers. A live deployment is not set up. |
+| Non-functional | Done: JWT on every non-auth endpoint, per-user data, paginated lists, FluentValidation, DTOs, decimal money, Swagger, tests at three levels, containers. Live deployment: Angular on Vercel, API on Render, PostgreSQL on Neon (all free tiers). |
 
 ## License
 
